@@ -1,0 +1,18 @@
+'use strict';
+// Nhật ký học: ngày nào học sinh làm những gì. Giờ Việt Nam.
+window.Log=(()=>{const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),TZ='Asia/Ho_Chi_Minh',
+ F=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}),H=new Intl.DateTimeFormat('vi-VN',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}),W=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],
+ key=t=>F.format(new Date(t)),utc=k=>Date.parse(k+'T00:00:00Z'),days=t=>Math.round((utc(key(Date.now()))-utc(key(t)))/864e5),wd=k=>new Date(utc(k)).getUTCDay(),dm=k=>k.slice(8)+'/'+k.slice(5,7);
+const typ=l=>((window.TYPES||[]).find(c=>c.l===l)||{name:'Bài nghe'}).name;
+function label(r){if(r.skill==='doc'){const i=READ1.ex.findIndex(e=>e.id===r.item);return['Đọc: True, False, Not Given',i<0?'Bài thi thử':'Bài '+(i+1)]}
+ if(r.skill==='nghe'){for(const l in MAN){let i=MAN[l].ex.indexOf(r.item);if(i>=0)return[typ(l),'Bài '+(i+1)];i=MAN[l].t.indexOf(r.item);if(i>=0)return[typ(l),'Đề thi thử '+(i+1)]}return['Bài nghe',r.item]}
+ const [l,...z]=r.item.split(':'),s=z.join(':');if(r.skill==='chep')return[typ(l),'Chép chính tả'];const i=MAN[l]?MAN[l].ex.indexOf(s):-1,j=MAN[l]?MAN[l].t.indexOf(s):-1;return[typ(l),'Từ vựng: '+(s==='all'?'tất cả':i>=0?'bài '+(i+1):j>=0?'đề '+(j+1):s)]}
+function group(rows){const D=new Map;for(const r of rows){const k=key(r.created_at);if(!D.has(k))D.set(k,[]);D.get(k).push(r)}return D}
+function day(k,R){const G=new Map;for(const r of [...R].reverse()){const [a,b]=label(r);if(!G.has(a))G.set(a,new Map);const M=G.get(a);if(!M.has(b))M.set(b,[]);M.get(b).push(r)}
+ const n=days(k+'T05:00:00Z'),t=R.map(r=>+new Date(r.created_at)),a=H.format(Math.min(...t)),z=H.format(Math.max(...t)),c=(s,f)=>new Set(R.filter(r=>r.skill===s&&(!f||f(r))).map(r=>r.item)).size,
+ sm=[[c('nghe'),'bài nghe'],[c('doc'),'bài đọc'],[R.filter(r=>r.skill==='tu').length,'lượt từ vựng'],[R.filter(r=>r.skill==='chep').length,'câu chính tả']].filter(x=>x[0]).map(x=>x.join(' ')).join(', ');
+ return `<section class="jd"><div class="jh"><h3>${n===0?'Hôm nay':n===1?'Hôm qua':W[wd(k)]}, ${dm(k)}</h3><span class="soft">${sm}. ${a===z?'Lúc '+a:'Từ '+a+' đến '+z}</span></div>${[...G].map(([a,M])=>`<div class="jt"><b>${esc(a)}</b><ul>${[...M].map(([b,L])=>{const ch=L[0].skill==='chep';return `<li>${esc(b)} ${ch?`<span class="tag">Đúng ${L.length} câu</span>`:L.map((r,i)=>`<span class="tag ${r.score/r.total<.6?'lo':''}">${r.score}/${r.total}</span>`).join('<span class="soft">rồi</span>')}</li>`}).join('')}</ul></div>`).join('')}</section>`}
+function mount(el,rows,name){let show=3;const draw=()=>{const D=group(rows),K=[...D.keys()],now=utc(key(Date.now())),S=Array.from({length:14},(_,i)=>new Date(now-(13-i)*864e5).toISOString().slice(0,10)),on=S.filter(k=>D.has(k)).length;
+ el.innerHTML=`<section class="box jl"><div class="jh"><h1>${name?'Nhật ký của '+esc(name):'Nhật ký học'}</h1><span class="soft">Học ${on} trong 14 ngày qua. Số nhỏ là số lượt làm bài.</span></div><ol class="js" aria-label="14 ngày qua">${S.map(k=>`<li class="${D.has(k)?'on':''}${utc(k)===now?' now':''}" title="${dm(k)}: ${D.has(k)?D.get(k).length+' lượt làm bài':'không học'}"><small>${['CN','T2','T3','T4','T5','T6','T7'][wd(k)]}</small><b>${+k.slice(8)}</b><span>${D.has(k)?D.get(k).length:''}</span></li>`).join('')}</ol>${K.length?K.slice(0,show).map(k=>day(k,D.get(k))).join(''):'<p style="margin-top:16px">Chưa có bài nào. Làm xong bài đầu tiên thì nhật ký sẽ hiện ở đây.</p>'}${K.length>show?'<div class="row" style="margin-top:16px"><button id="jm">Xem các ngày trước</button></div>':''}</section>`;
+ const b=el.querySelector('#jm');if(b)b.onclick=()=>{show+=7;draw()}};draw()}
+return {mount,days}})();
