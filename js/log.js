@@ -5,7 +5,7 @@ window.Log=(()=>{const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(
  key=t=>F.format(new Date(t)),utc=k=>Date.parse(k+'T00:00:00Z'),days=t=>Math.round((utc(key(Date.now()))-utc(key(t)))/864e5),wd=k=>new Date(utc(k)).getUTCDay(),dm=k=>k.slice(8)+'/'+k.slice(5,7);
 const typ=l=>((window.TYPES||[]).find(c=>c.l===l)||{name:'Bài nghe'}).name;
 function label(r){if(/:sua$/.test(r.item)){const [a,b]=label({...r,item:r.item.slice(0,-4)});return[a,b+', sửa câu sai']}
- if(r.skill==='doc'){const i=READ1.ex.findIndex(e=>e.id===r.item);return['Đọc: True, False, Not Given',i<0?'Bài thi thử':'Bài '+(i+1)]}
+ if(r.skill==='doc')return Read.where(r.item)
  if(r.skill==='nghe'){for(const l in MAN){let i=MAN[l].ex.indexOf(r.item);if(i>=0)return[typ(l),'Bài '+(i+1)];i=MAN[l].t.indexOf(r.item);if(i>=0)return[typ(l),'Đề thi thử '+(i+1)]}const o=/^(e|t)(\d+)$/.exec(r.item);return o?['Form Completion',(o[1]==='e'?'Bài '+o[2]:'Đề thi thử '+o[2])+' (bộ cũ)']:['Bài nghe',r.item]}
  const [l,...z]=r.item.split(':'),s=z.join(':');if(r.skill==='chep')return[typ(l),'Chép chính tả'];const i=MAN[l]?MAN[l].ex.indexOf(s):-1,j=MAN[l]?MAN[l].t.indexOf(s):-1;return[typ(l),'Từ vựng: '+(s==='all'?'tất cả':i>=0?'bài '+(i+1):j>=0?'đề '+(j+1):s)]}
 function group(rows){const D=new Map;for(const r of rows){const k=key(r.created_at);if(!D.has(k))D.set(k,[]);D.get(k).push(r)}return D}
