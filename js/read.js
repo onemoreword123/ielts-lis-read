@@ -64,4 +64,5 @@ const load=u=>window.DOCS&&DOCS[u.k]?Promise.resolve():new Promise((r,x)=>{const
 async function show(h,a){clearInterval(tick);a.onclick=null;const m=h.match(/^doc-([a-z]+)(?:-(luyen-tap|thi|tu-vung|bai|de))?(?:-(\d+))?$/),u=m&&U.find(u=>u.k===m[1]);if(!u||!M(u.k))return hub(a);
  a.innerHTML='<div class="band"><p class="soft">Đang tải bài</p></div>';try{await load(u)}catch(e){a.innerHTML='<div class="band"><p>Không tải được bài. Kiểm tra mạng rồi tải lại trang.</p></div>';return}if(location.hash.slice(1)!==h)return;
  const D=DOCS[u.k],n=+m[3];if(m[2]==='bai'&&D.ex[n-1])exercise(a,u,D,D.ex[n-1],n,0);else if(m[2]==='de'&&D.t[n-1])exercise(a,u,D,D.t[n-1],n,1);else({'luyen-tap':list,'bai':list,thi:tests,de:tests,'tu-vung':voc}[m[2]]||how)(a,u,D);scrollTo(0,0)}
-return {tabs,cur,get n(){return total()},done,where,show}})();
+const merge=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'{}').res||{};for(const k in o)if(!S.res[k]||o[k][0]>S.res[k][0])S.res[k]=o[k]}catch(e){}};
+return {merge,tabs,cur,get n(){return total()},done,where,show}})();

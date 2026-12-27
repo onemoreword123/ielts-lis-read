@@ -2,14 +2,20 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IELTS nghe và đọc</title>
 <meta name="claude:search" content="Trang luyện IELTS Reading và Listening theo dạng bài, gồm các dạng nghe xếp theo Part và 10 dạng đọc, hướng dẫn bằng tiếng Việt, giọng Anh-Anh. Lesson 1, Form completion, có cách làm, 12 bài luyện, một bài cỡ đề thi Part 1, từ vựng và chép chính tả, chấm ngay. Giao diện xanh lá nhạt, tranh nét mảnh có chuyển động, cảnh London với xe buýt chạy qua cầu.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mulish:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=20261227d">
 </head><body>
-<header id="top"></header>
-<main id="app"></main>
-<footer class="band">Lời thoại, bài đọc và câu hỏi được soạn riêng theo format IELTS, không lấy từ đề thi thật. Giọng đọc Anh-Anh do AI tạo. Tên, số điện thoại và địa chỉ trong bài nghe là hư cấu.</footer>
-<script>window.VER="20261227c"</script>
-<script src="js/config.js?v=20261227c"></script>
-<script src="js/db.js?v=20261227c"></script>
-<script>DB.start().catch(()=>{}).then(async()=>{for(const f of ['data/manifest','js/scenes','data/doc-manifest','js/read','js/log','js/app'])await new Promise((r,x)=>{const s=document.createElement('script');s.src=f+'.js?v='+VER;s.onload=r;s.onerror=x;document.body.append(s)})})</script>
+<header id="top"><div class="lg"><a class="logo" href="#home"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>IELTS Nghe &amp; Đọc</a></div></header>
+<main id="app"><div class="band ldg" role="status"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>Đang mở lớp học</p></div></main>
+<footer class="band" hidden>Lời thoại, bài đọc và câu hỏi được soạn riêng theo format IELTS, không lấy từ đề thi thật. Giọng đọc Anh-Anh do AI tạo. Tên, số điện thoại và địa chỉ trong bài nghe là hư cấu.</footer>
+<script>window.VER="20261227d"</script>
+<script src="js/config.js?v=20261227d"></script>
+<script src="js/db.js?v=20261227d"></script>
+<script>
+// Tải mọi tệp cùng lúc. Đã từng đăng nhập thì hiện trang ngay, điểm mới cập nhật sau.
+(()=>{const F=['data/manifest','js/scenes','data/doc-manifest','js/read','js/log','js/app'];for(const f of F){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+'.js?v='+VER;document.head.append(l)}
+const run=()=>Promise.all(F.map(f=>new Promise((r,x)=>{const s=document.createElement('script');s.async=false;s.src=f+'.js?v='+VER;s.onload=r;s.onerror=x;document.body.append(s)}))),fail=()=>{document.getElementById('app').innerHTML='<div class="band"><p>Không tải được trang. Kiểm tra mạng rồi tải lại.</p></div>'};
+const f=DB.fast(),st=DB.start().catch(()=>{});if(f)run().then(()=>st).then(()=>synced()).catch(fail);else st.then(run).catch(fail)})()
+</script>
 </body></html>

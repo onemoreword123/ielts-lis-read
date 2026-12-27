@@ -250,5 +250,8 @@ async function route(){halt();app.onclick=app.oninput=app.onkeydown=null;const h
  try{await getL(c)}catch(x){app.innerHTML='<div class="band"><p>Không tải được bài. Kiểm tra mạng rồi tải lại trang.</p></div>';return}
  if(location.hash.slice(1)!==h)return;C=c;L=LESSONS[c.l];
  if(m)exercise(L.ex[m[1]-1],+m[1]);else if(w)vocab(w[1]);else if(d)exercise(tests()[d[1]-1]||tests()[0],0,tests()[d[1]-1]?+d[1]:1);else ({'tong-quan':over,'cach-lam':C.f?gapHow:C.n?choose:method,'luyen-tap':list,'de-thi':testList,'tu-vung':()=>vocab(),'chep-chinh-ta':dictation})[k]();scrollTo(0,0)}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);
+// Điểm mới từ máy chủ về sau: trộn vào, chỉ vẽ lại khi học sinh không đang làm bài
+window.synced=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}').res||{};for(const k in o)if(!S.res[k]||o[k][0]>S.res[k][0])S.res[k]=o[k]}catch(e){}Read.merge();const h=location.hash.slice(1);if(!h||/^(home|nghe|doc|lop)$/.test(h)||/(luyen-tap|de-thi|-thi)$/.test(h)||DB.on&&!DB.me)route()};
+document.querySelector('footer').hidden=false;route();
 }

@@ -2,11 +2,14 @@
 // Đăng nhập và lưu điểm. Khi CFG trống thì mọi hàm lưu đều bỏ qua.
 window.DB=(()=>{const on=!!(CFG.url&&CFG.key),KS=['ielts-nghe-v1','ielts-doc-v1'],U='ielts-user',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let c,me=null,log=[];const LK='ielts-log-v1',COL='skill,item,score,total,created_at';
 const cl=async()=>c||(c=(await import('./vendor/supabase.min.js')).createClient(CFG.url,CFG.key));
-const wipe=()=>{try{KS.forEach(k=>localStorage.removeItem(k))}catch(e){}};
-async function start(){if(!on){try{log=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){}return}const s=await cl(),{data}=await s.auth.getSession(),u=data.session&&data.session.user;if(!u)return;
- const {data:p}=await s.from('profiles').select('*').eq('id',u.id).maybeSingle();if(!p)return;me=p;
- try{if(localStorage.getItem(U)!==u.id){wipe();localStorage.setItem(U,u.id)}
- const [{data:r},{data:g}]=await Promise.all([s.from('best').select('skill,item,score,total').eq('user_id',u.id),s.from('results').select(COL).eq('user_id',u.id).order('created_at',{ascending:false}).limit(1000)]);log=g||[];
+const wipe=()=>{try{localStorage.removeItem('ielts-me');localStorage.removeItem('ielts-log-v1-me');KS.forEach(k=>localStorage.removeItem(k))}catch(e){}};
+// Mở trang ngay bằng hồ sơ đã lưu, rồi mới hỏi máy chủ ở phía sau
+const MK='ielts-me',tok=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return true}};
+function fast(){if(!on)return true;try{if(!tok()){localStorage.removeItem(MK);return true}const m=JSON.parse(localStorage.getItem(MK)||'null');if(m&&m.id===localStorage.getItem(U)){me=m;log=JSON.parse(localStorage.getItem(LK+'-me')||'[]');return true}}catch(e){}return false}
+async function start(){if(on&&!tok()){me=null;return}if(!on){try{log=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){}return}const s=await cl(),{data}=await s.auth.getSession(),u=data.session&&data.session.user;if(!u){me=null;try{localStorage.removeItem(MK)}catch(e){}return}
+ const {data:p}=await s.from('profiles').select('*').eq('id',u.id).maybeSingle();if(!p)return;me=p;try{localStorage.setItem(MK,JSON.stringify(p))}catch(e){}
+ try{if(localStorage.getItem(U)!==u.id){wipe();localStorage.setItem(U,u.id)}localStorage.setItem(MK,JSON.stringify(p));
+ const [{data:r},{data:g}]=await Promise.all([s.from('best').select('skill,item,score,total').eq('user_id',u.id),s.from('results').select(COL).eq('user_id',u.id).order('created_at',{ascending:false}).limit(1000)]);if(g){log=g;try{localStorage.setItem(LK+'-me',JSON.stringify(g.slice(0,300)))}catch(e){}}
  ['nghe','doc'].forEach((k,i)=>{const o=JSON.parse(localStorage.getItem(KS[i])||'{}');o.res=o.res||{};(r||[]).filter(x=>x.skill===k).forEach(x=>{const b=o.res[x.item];if(!b||x.score>b[0])o.res[x.item]=[x.score,x.total]});localStorage.setItem(KS[i],JSON.stringify(o))})}catch(e){}}
 async function result(skill,item,score,total){const row={skill,item,score,total,created_at:new Date().toISOString()};
  if(!on){log.unshift(row);log=log.slice(0,600);try{localStorage.setItem(LK,JSON.stringify(log))}catch(e){}return}
@@ -24,4 +27,4 @@ async function one(a,x,s,id){const [p,r]=await Promise.all([s.from('profiles').s
  const u=p.data;a.innerHTML=`<div class="band"><p><a href="#lop">Tất cả học sinh</a></p><div id="jl"></div><form class="box pf" id="pf"><h2>Thông tin học sinh</h2><p class="soft">Tên đăng nhập: ${esc(u.username.replace('@'+CFG.domain,''))}</p><div class="row"><label>Họ tên<input id="pn" value="${esc(u.full_name)}" required maxlength="80"></label><label>Lớp<input id="pc" value="${esc(u.class_name)}" maxlength="40"></label><button class="main">Lưu</button><span id="pm" role="status"></span></div></form></div>`;
  Log.mount(document.getElementById('jl'),r.data,u.full_name);
  document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('pm');m.textContent='Đang lưu';const {error}=await s.from('profiles').update({full_name:document.getElementById('pn').value.trim(),class_name:document.getElementById('pc').value.trim()}).eq('id',id);m.textContent=error?'Chưa lưu được. Thử lại.':'Đã lưu'}}
-return {on,start,result,login,out,room,get me(){return me},get log(){return log}}})();
+return {on,fast,start,result,login,out,room,get me(){return me},get log(){return log}}})();
